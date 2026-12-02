@@ -375,8 +375,12 @@ public class EnvioService {
             throw new TransicionInvalidaException(envio.getEstadoActual(), nuevoEstado);
         }
 
+        String agenciaEvento = agenciaId != null && !agenciaId.isBlank()
+                ? agenciaId
+                : agenciaDondeOcurre(envio, nuevoEstado);
+
         envio.setEstadoActual(nuevoEstado);
-        envio.agregarEvento(nuevoEstado, agenciaId, usuario, observacion);
+        envio.agregarEvento(nuevoEstado, agenciaEvento, usuario, observacion);
 
         if (nuevoEstado == EstadoEnvio.LISTO_PARA_RECOJO) {
             envio.setFechaListoParaRecojo(LocalDateTime.now());
@@ -389,6 +393,20 @@ public class EnvioService {
         }
 
         return guardado;
+    }
+
+    /**
+     * Sede donde ocurre un cambio cuando quien lo registra no pertenece a una
+     * en particular (la administracion). La recepcion y el despacho suceden en
+     * el origen; la llegada, el recojo y la devolucion, en el destino. Una
+     * incidencia se anota donde esta la carga en ese momento.
+     */
+    static String agenciaDondeOcurre(Envio envio, EstadoEnvio nuevoEstado) {
+        EstadoEnvio referencia = nuevoEstado == EstadoEnvio.INCIDENCIA ? envio.getEstadoActual() : nuevoEstado;
+        boolean enOrigen = referencia == EstadoEnvio.REGISTRADO
+                || referencia == EstadoEnvio.EN_ALMACEN_ORIGEN
+                || referencia == EstadoEnvio.EN_TRANSITO;
+        return enOrigen ? envio.getAgenciaOrigenId() : envio.getAgenciaDestinoId();
     }
 
     /**

@@ -15,6 +15,8 @@ public record PersonaDto(
         @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 digitos")
         String dni,
 
-        @Pattern(regexp = "\\d{9}", message = "El telefono debe tener 9 digitos")
+        // Vacio se acepta: el telefono del remitente y del autorizado es
+        // opcional. El del destinatario se exige aparte, en la admision.
+        @Pattern(regexp = "^$|\\d{9}", message = "El telefono debe tener 9 digitos")
         String telefono) {
 }
